@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>健康知識小測驗</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: linear-gradient(135deg, #e8f5e9, #e3f2fd);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      color: #1f2937;
+    }
+    .app {
+      width: 100%;
+      max-width: 760px;
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 24px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.12);
+      padding: 28px;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .header h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+      color: #1565c0;
+    }
+    .header p {
+      margin: 0;
+      color: #4b5563;
+    }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .badge {
+      background: #f3f4f6;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .card {
+      background: #f9fafb;
+      border: 2px solid #e5e7eb;
+      border-radius: 20px;
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+    .question-number {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #0f766e;
+      margin-bottom: 10px;
+    }
+    .question-text {
+      font-size: 1.3rem;
+      line-height: 1.6;
+      margin-bottom: 18px;
+      font-weight: 700;
+    }
+    .options {
+      display: grid;
+      gap: 12px;
+    }
+    .option-btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 16px;
+      text-align: left;
+      font-size: 1rem;
+      background: white;
+      border: 2px solid #d1d5db;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .option-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+      border-color: #64b5f6;
+    }
+    .option-btn:disabled {
+      cursor: default;
+      opacity: 1;
+    }
+    .option-btn.correct {
+      background: #e8f5e9;
+      border-color: #43a047;
+      color: #1b5e20;
+      font-weight: 700;
+    }
+    .option-btn.wrong {
+      background: #ffebee;
+      border-color: #e53935;
+      color: #b71c1c;
+      font-weight: 700;
+    }
+    .feedback {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-size: 0.98rem;
+      line-height: 1.7;
+      display: none;
+    }
+    .feedback.show { display: block; }
+    .feedback.correct {
+      background: #edf7ed;
+      color: #1b5e20;
+      border-left: 6px solid #43a047;
+    }
+    .feedback.wrong {
+      background: #fff3f3;
+      color: #991b1b;
+      border-left: 6px solid #e53935;
+    }
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    button.primary, button.secondary {
+      border: none;
+      border-radius: 14px;
+      padding: 13px 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+    button.primary:hover, button.secondary:hover {
+      transform: translateY(-1px);
+    }
+    button.primary {
+      background: #1976d2;
+      color: white;
+    }
+    button.secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .result {
+      text-align: center;
+      padding: 16px 6px 6px;
+      display: none;
+    }
+    .result.show { display: block; }
+    .result h2 {
+      font-size: 1.8rem;
+      margin-bottom: 10px;
+      color: #0f766e;
+    }
+    .score {
+      font-size: 2.8rem;
+      font-weight: 800;
+      color: #1565c0;
+      margin: 10px 0 12px;
+    }
+    .summary {
+      background: #f3f4f6;
+      border-radius: 16px;
+      padding: 18px;
+      text-align: left;
+      margin-top: 18px;
+      line-height: 1.8;
+    }
+    .footer-note {
+      margin-top: 20px;
+      text-align: center;
+      color: #6b7280;
+      font-size: 0.9rem;
+    }
+    @media (max-width: 640px) {
+      .app { padding: 20px; }
+      .question-text { font-size: 1.12rem; }
+      .score { font-size: 2.2rem; }
+      .controls { flex-direction: column; }
+      .controls button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1>健康知識小測驗</h1>
+      <p>測試你的健康常識，看看你能答對幾題！</p>
+    </div>
+
+    <div class="meta">
+      <div class="badge" id="progressBadge">第 1 / 8 題</div>
+      <div class="badge" id="scoreBadge">目前分數：0</div>
+    </div>
+
+    <div class="card" id="quizCard">
+      <div class="question-number" id="questionNumber">題目 1</div>
+      <div class="question-text" id="questionText"></div>
+      <div class="options" id="optionsContainer"></div>
+      <div class="feedback" id="feedbackBox"></div>
+    </div>
+
+    <div class="controls" id="controls">
+      <button class="secondary" id="restartBtn">重新開始</button>
+      <button class="primary" id="nextBtn" disabled>下一題</button>
+    </div>
+
+    <div class="result" id="resultBox">
+      <h2>測驗完成</h2>
+      <div class="score" id="finalScore"></div>
+      <p id="finalMessage"></p>
+      <div class="summary" id="summaryBox"></div>
+      <div style="margin-top: 18px;">
+        <button class="primary" id="playAgainBtn">再玩一次</button>
+      </div>
+    </div>
+
+    <div class="footer-note">適合課堂活動、衛教宣導或自我練習使用</div>
+  </div>
+
+  <script>
+    const quizData = [
+      {
+        question: "成年人每週建議至少進行多少分鐘的中等強度身體活動？",
+        options: ["30 分鐘", "60 分鐘", "150 分鐘", "300 分鐘"],
+        answer: 2,
+        explanation: "世界各國公共衛生建議多以每週至少 150 分鐘中等強度身體活動為基本目標，例如快走、騎腳踏車、游泳等。"
+      },
+      {
+        question: "下列哪一項最有助於預防高血壓？",
+        options: ["高鹽飲食", "規律運動與減少鹽分", "每天熬夜", "常喝含糖飲料"],
+        answer: 1,
+        explanation: "規律運動、控制體重與減少鈉攝取，都有助於血壓控制，是預防高血壓的重要方式。"
+      },
+      {
+        question: "每天喝白開水最主要的健康作用之一是什麼？",
+        options: ["完全取代蔬果", "幫助身體維持水分平衡", "保證不會感冒", "讓血糖立刻下降"],
+        answer: 1,
+        explanation: "水分有助於體溫調節、代謝與循環，充足飲水是基本健康習慣，但不能取代均衡飲食。"
+      },
+      {
+        question: "下列哪一種習慣最可能增加第二型糖尿病風險？",
+        options: ["久坐少動", "規律散步", "均衡飲食", "維持正常體重"],
+        answer: 0,
+        explanation: "久坐、肥胖與缺乏運動都與第二型糖尿病風險增加有關，因此日常活動量很重要。"
+      },
+      {
+        question: "成人維持健康體重，最重要的原則是什麼？",
+        options: ["只吃單一食物", "完全不吃澱粉", "均衡飲食加上規律活動", "一天只吃一餐"],
+        answer: 2,
+        explanation: "健康體重管理重點在於長期、可持續的生活型態，包括均衡飲食、活動量與睡眠。"
+      },
+      {
+        question: "下列哪個做法最有助於口腔健康？",
+        options: ["睡前吃糖", "每天至少刷牙兩次並使用牙線", "牙痛才刷牙", "只用漱口水不刷牙"],
+        answer: 1,
+        explanation: "正確刷牙與使用牙線可降低蛀牙和牙周病風險，定期口腔檢查也很重要。"
+      },
+      {
+        question: "充足睡眠對健康的好處不包括哪一項？",
+        options: ["幫助專注力", "有助免疫功能", "增加慢性疲勞", "有助情緒穩定"],
+        answer: 2,
+        explanation: "睡眠不足才容易造成疲勞、注意力下降與情緒波動；足夠睡眠通常有助於身心健康。"
+      },
+      {
+        question: "預防流感與其他呼吸道感染，下列何者是正確做法？",
+        options: ["勤洗手並依建議接種疫苗", "生病也不用休息", "咳嗽不用遮掩", "共用水杯更能增加免疫力"],
+        answer: 0,
+        explanation: "手部衛生、良好咳嗽禮節、必要時戴口罩及依建議接種疫苗，都是有效的預防方式。"
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let answered = false;
+    let results = [];
+
+    const progressBadge = document.getElementById("progressBadge");
+    const scoreBadge = document.getElementById("scoreBadge");
+    const questionNumber = document.getElementById("questionNumber");
+    const questionText = document.getElementById("questionText");
+    const optionsContainer = document.getElementById("optionsContainer");
+    const feedbackBox = document.getElementById("feedbackBox");
+    const nextBtn = document.getElementById("nextBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const resultBox = document.getElementById("resultBox");
+    const quizCard = document.getElementById("quizCard");
+    const controls = document.getElementById("controls");
+    const finalScore = document.getElementById("finalScore");
+    const finalMessage = document.getElementById("finalMessage");
+    const summaryBox = document.getElementById("summaryBox");
+    const playAgainBtn = document.getElementById("playAgainBtn");
+
+    function renderQuestion() {
+      const item = quizData[currentQuestion];
+      answered = false;
+      nextBtn.disabled = true;
+      feedbackBox.className = "feedback";
+      feedbackBox.style.display = "none";
+      feedbackBox.innerHTML = "";
+
+      progressBadge.textContent = `第 ${currentQuestion + 1} / ${quizData.length} 題`;
+      scoreBadge.textContent = `目前分數：${score}`;
+      questionNumber.textContent = `題目 ${currentQuestion + 1}`;
+      questionText.textContent = item.question;
+      optionsContainer.innerHTML = "";
+
+      item.options.forEach((option, index) => {
+        const button = document.createElement("button");
+        button.className = "option-btn";
+        button.textContent = `${String.fromCharCode(65 + index)}. ${option}`;
+        button.addEventListener("click", () => handleAnswer(index, button));
+        optionsContainer.appendChild(button);
+      });
+    }
+
+    function handleAnswer(selectedIndex, selectedButton) {
+      if (answered) return;
+      answered = true;
+      nextBtn.disabled = false;
+
+      const item = quizData[currentQuestion];
+      const buttons = document.querySelectorAll(".option-btn");
+      const isCorrect = selectedIndex === item.answer;
+
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === item.answer) btn.classList.add("correct");
+      });
+
+      if (!isCorrect) {
+        selectedButton.classList.add("wrong");
+      } else {
+        score += 1;
+        scoreBadge.textContent = `目前分數：${score}`;
+      }
+
+      results.push({
+        question: item.question,
+        correct: isCorrect,
+        explanation: item.explanation
+      });
+
+      feedbackBox.style.display = "block";
+      feedbackBox.classList.add("show");
+      feedbackBox.classList.add(isCorrect ? "correct" : "wrong");
+      feedbackBox.innerHTML = isCorrect
+        ? `答對了！<br>${item.explanation}`
+        : `答錯了，正確答案是：${item.options[item.answer]}。<br>${item.explanation}`;
+
+      if (currentQuestion === quizData.length - 1) {
+        nextBtn.textContent = "看結果";
+      }
+    }
+
+    function showResult() {
+      quizCard.style.display = "none";
+      controls.style.display = "none";
+      resultBox.classList.add("show");
+
+      finalScore.textContent = `${score} / ${quizData.length}`;
+
+      const percent = (score / quizData.length) * 100;
+      if (percent === 100) {
+        finalMessage.textContent = "太棒了！你的健康知識非常完整。";
+      } else if (percent >= 75) {
+        finalMessage.textContent = "表現很好！你已經具備不錯的健康常識。";
+      } else if (percent >= 50) {
+        finalMessage.textContent = "不錯喔，再多累積一些健康知識會更棒。";
+      } else {
+        finalMessage.textContent = "可以再加油，多了解健康知識有助於日常保健。";
+      }
+
+      summaryBox.innerHTML = results
+        .map((item, index) => `
+          <div style="margin-bottom: 10px;">
+            <strong>第 ${index + 1} 題：</strong>${item.correct ? "✔ 答對" : "✘ 答錯"}<br>
+            <span>${item.explanation}</span>
+          </div>
+        `)
+        .join("");
+    }
+
+    function nextQuestion() {
+      if (!answered) return;
+      if (currentQuestion < quizData.length - 1) {
+        currentQuestion += 1;
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function restartGame() {
+      currentQuestion = 0;
+      score = 0;
+      answered = false;
+      results = [];
+      nextBtn.textContent = "下一題";
+      resultBox.classList.remove("show");
+      quizCard.style.display = "block";
+      controls.style.display = "flex";
+      renderQuestion();
+    }
+
+    nextBtn.addEventListener("click", nextQuestion);
+    restartBtn.addEventListener("click", restartGame);
+    playAgainBtn.addEventListener("click", restartGame);
+
+    renderQuestion();
+  </script>
+</body>
+</html>
